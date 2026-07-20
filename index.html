@@ -1,0 +1,1565 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phelwick &amp; Co. — Operations</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --glass-bg:           rgba(10, 10, 10, 0.48);
+  --glass-bg-light:     rgba(255, 255, 255, 0.04);
+  --glass-border:       rgba(255, 255, 255, 0.10);
+  --glass-border-hi:    rgba(255, 255, 255, 0.20);
+  --glass-shadow:       rgba(0, 0, 0, 0.55);
+  --text-primary:       #ffffff;
+  --text-secondary:     #e0dcd3;
+  --text-tertiary:      #a39e93;
+  --divider:            rgba(255, 255, 255, 0.09);
+  --green:              #34d399;
+  --amber:              #f59e0b;
+  --red:                #f87171;
+  --green-dim:          rgba(52, 211, 153, 0.12);
+  --amber-dim:          rgba(245, 158, 11, 0.12);
+  --red-dim:            rgba(248, 113, 113, 0.12);
+  --sidebar-w:          224px;
+}
+
+html, body {
+  min-height: 100vh;
+  background: #0d0d0c url('abcd.png') no-repeat center center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+body {
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* ── LOGIN ────────────────────────────────────── */
+#login-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
+  padding: 2rem;
+}
+#login-overlay.hidden { display: none; }
+
+.login-card {
+  background: var(--glass-bg);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.0));
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  backdrop-filter: blur(40px) saturate(1.3);
+  -webkit-backdrop-filter: blur(40px) saturate(1.3);
+  box-shadow: 0 16px 48px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.12);
+  padding: 3rem 2.6rem 2.6rem;
+  width: 100%; max-width: 380px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.4rem;
+}
+.login-logo { width: 170px; opacity: 0.95; }
+.login-rule { width: 36px; height: 1px; background: var(--divider); }
+.login-lbl {
+  font-size: 0.62rem; font-weight: 200;
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.lbl-mobile { display: none; text-align: center; line-height: 2; }
+.lbl-desktop { display: inline; }
+@media (max-width: 480px) {
+  .lbl-desktop { display: none; }
+  .lbl-mobile { display: block; }
+}
+.login-input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 0.78rem 1.1rem;
+  color: var(--text-primary);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.9rem; font-weight: 300;
+  outline: none; transition: border-color 0.2s;
+}
+.login-input:focus { border-color: rgba(255,255,255,0.28); }
+.login-input::placeholder { color: var(--text-tertiary); font-size: 0.8rem; letter-spacing: 0.08em; }
+.login-btn {
+  width: 100%;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--glass-border-hi);
+  border-radius: 10px;
+  padding: 0.78rem;
+  color: var(--text-primary);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.68rem; font-weight: 400;
+  letter-spacing: 0.28em; text-transform: uppercase;
+  cursor: pointer; transition: background 0.2s;
+}
+.login-btn:hover { background: rgba(255,255,255,0.13); }
+.login-btn:disabled { opacity: 0.4; cursor: default; }
+.login-err { font-size: 0.68rem; color: var(--red); letter-spacing: 0.06em; }
+.login-err.hidden { display: none; }
+
+/* ── APP SHELL ────────────────────────────────── */
+#app { display: flex; min-height: 100vh; }
+#app.hidden { display: none; }
+
+/* ── SIDEBAR ──────────────────────────────────── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-w);
+  background: rgba(7, 7, 7, 0.62);
+  backdrop-filter: blur(44px) saturate(1.2);
+  -webkit-backdrop-filter: blur(44px) saturate(1.2);
+  border-right: 1px solid var(--glass-border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 2.6rem 1.5rem 2rem;
+  z-index: 100;
+}
+.sb-logo { width: 108px; margin-bottom: 0.5rem; }
+.sb-tag {
+  font-size: 0.56rem; font-weight: 200;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--text-tertiary); text-align: center; line-height: 2;
+}
+.sb-rule { width: 36px; height: 1px; background: var(--divider); margin: 1.4rem 0; }
+.nav-list { width: 100%; display: flex; flex-direction: column; gap: 0.25rem; }
+.nav-item {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.62rem 0.9rem; border-radius: 10px;
+  cursor: pointer; border: 1px solid transparent;
+  color: var(--text-tertiary); transition: all 0.16s;
+  user-select: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text-secondary); }
+.nav-item.active { background: rgba(255,255,255,0.08); border-color: var(--glass-border); color: var(--text-primary); }
+.nav-icon { font-size: 0.78rem; width: 14px; text-align: center; flex-shrink: 0; }
+.nav-lbl { font-size: 0.7rem; font-weight: 300; letter-spacing: 0.08em; }
+.nav-badge {
+  margin-left: auto;
+  background: rgba(255,255,255,0.09);
+  border-radius: 99px; padding: 0.1rem 0.5rem;
+  font-size: 0.58rem; font-weight: 400; color: var(--text-tertiary);
+  min-width: 20px; text-align: center;
+}
+.nav-badge.hi { background: var(--green-dim); color: var(--green); }
+.sb-foot {
+  margin-top: auto;
+  font-size: 0.54rem; font-weight: 200;
+  letter-spacing: 0.14em; color: rgba(255,255,255,0.22);
+  text-align: center; text-transform: uppercase; line-height: 2;
+}
+.sb-foot .sb-signout {
+  margin-top: 0.6rem; cursor: pointer; opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.sb-foot .sb-signout:hover { opacity: 1; }
+
+/* ── MAIN ─────────────────────────────────────── */
+.main {
+  margin-left: var(--sidebar-w);
+  padding: 2.6rem 2.4rem 3rem;
+  min-height: 100vh;
+  width: calc(100% - var(--sidebar-w));
+}
+.page-hdr { margin-bottom: 2rem; }
+.page-hdr h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-size: 1.9rem;
+  letter-spacing: 0.03em; margin-bottom: 0.3rem;
+}
+.page-hdr .sub {
+  font-size: 0.67rem; font-weight: 200;
+  letter-spacing: 0.18em; color: var(--text-tertiary); text-transform: uppercase;
+}
+
+/* ── GLASS CARD ───────────────────────────────── */
+.glass {
+  background: var(--glass-bg);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.045), rgba(255,255,255,0.0));
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  backdrop-filter: blur(30px) saturate(1.3);
+  -webkit-backdrop-filter: blur(30px) saturate(1.3);
+  box-shadow: 0 10px 36px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.1);
+  padding: 1.5rem 1.7rem;
+}
+.card-lbl {
+  font-size: 0.59rem; font-weight: 400;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--text-tertiary); margin-bottom: 1.2rem;
+}
+
+/* ── BADGES ───────────────────────────────────── */
+.badge {
+  display: inline-block; padding: 0.15rem 0.65rem;
+  border-radius: 999px; font-size: 0.62rem; font-weight: 400;
+  letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+}
+.b-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.22); }
+.b-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.22); }
+.b-red   { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(248,113,113,0.22); }
+.b-dim   { background: rgba(255,255,255,0.06); color: var(--text-tertiary); border: 1px solid var(--glass-border); }
+
+/* ── BUTTONS ──────────────────────────────────── */
+.btn {
+  padding: 0.55rem 1.2rem;
+  border-radius: 8px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.68rem; font-weight: 400;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.16s;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+.btn-keep    { background: var(--green-dim); color: var(--green); border-color: rgba(52,211,153,0.25); }
+.btn-keep:hover { background: rgba(52,211,153,0.2); }
+.btn-discard { background: rgba(255,255,255,0.05); color: var(--text-tertiary); border-color: var(--glass-border); }
+.btn-discard:hover { background: rgba(248,113,113,0.1); color: var(--red); border-color: rgba(248,113,113,0.2); }
+.btn-ok   { background: var(--green-dim); color: var(--green); border-color: rgba(52,211,153,0.25); }
+.btn-ok:hover { background: rgba(52,211,153,0.2); }
+.btn-no   { background: rgba(255,255,255,0.05); color: var(--text-tertiary); border-color: var(--glass-border); }
+.btn-no:hover { background: rgba(255,255,255,0.1); color: var(--text-secondary); }
+.btn-pick { background: rgba(255,255,255,0.07); color: var(--text-secondary); border-color: var(--glass-border-hi); }
+.btn-pick:hover { background: rgba(255,255,255,0.14); color: var(--text-primary); }
+.btn-ghost { background: transparent; color: var(--text-tertiary); border-color: var(--glass-border); }
+.btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--text-secondary); }
+.btn-action { background: rgba(255,255,255,0.08); color: var(--text-secondary); border-color: var(--glass-border-hi); }
+.btn-action:hover { background: rgba(255,255,255,0.14); color: var(--text-primary); }
+
+/* ── DATA TABLE ───────────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.data-table th {
+  text-align: left; padding: 0.4rem 0.8rem;
+  font-size: 0.58rem; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--text-tertiary); border-bottom: 1px solid var(--divider);
+}
+.data-table td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-secondary); font-weight: 300;
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255,255,255,0.025); }
+
+/* ── CANDIDATE CARDS ──────────────────────────── */
+.cand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.1rem;
+}
+.cand-card {
+  background: var(--glass-bg);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.04), transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  padding: 1.35rem 1.4rem 1.15rem;
+  display: flex; flex-direction: column; gap: 0.85rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.cand-card:hover { border-color: rgba(255,255,255,0.16); transform: translateY(-1px); }
+.cand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400; font-size: 1.12rem; color: var(--text-primary); line-height: 1.3;
+}
+.cand-role { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 300; line-height: 1.65; }
+.cand-role strong { color: var(--text-secondary); font-weight: 300; }
+.cand-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.cand-actions { display: flex; gap: 0.5rem; padding-top: 0.2rem; }
+.cand-actions .btn { flex: 1; text-align: center; }
+
+/* ── RESEARCH CARDS ───────────────────────────── */
+.rc-list { display: flex; flex-direction: column; gap: 1.1rem; }
+.rc-card {
+  background: var(--glass-bg);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.04), transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.rc-card:hover { border-color: rgba(255,255,255,0.14); }
+.rc-head {
+  padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--divider);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+}
+.rc-name { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 1.1rem; margin-bottom: 0.2rem; }
+.rc-sub  { font-size: 0.72rem; color: var(--text-tertiary); font-weight: 300; }
+.rc-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; flex-shrink: 0; align-items: flex-start; margin-top: 0.15rem; }
+.rc-body { padding: 1.1rem 1.4rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.sec-lbl {
+  font-size: 0.56rem; font-weight: 400; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 0.45rem;
+}
+.sec-text {
+  font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; font-weight: 300;
+  line-height: 1.78; color: var(--text-secondary);
+  max-height: 160px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.08) transparent;
+}
+.rc-foot {
+  padding: 0.9rem 1.4rem; border-top: 1px solid var(--divider);
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+}
+.rc-email { margin-left: auto; font-size: 0.68rem; color: var(--text-tertiary); letter-spacing: 0.05em; }
+
+/* ── DRAFT CARDS ──────────────────────────────── */
+.dc-list { display: flex; flex-direction: column; gap: 1.6rem; }
+.nmr-card { border-color: rgba(245,158,11,0.3) !important; }
+.dc-card {
+  background: var(--glass-bg);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.04), transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.dc-head {
+  padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--divider);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+}
+.dc-drafts { display: grid; grid-template-columns: 1fr 1fr; }
+.dc-col { padding: 1.2rem 1.4rem; }
+.dc-col:first-child { border-right: 1px solid var(--divider); }
+.dc-col-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+.dc-col-lbl { font-size: 0.56rem; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-tertiary); }
+.dc-from { font-size: 0.6rem; color: rgba(255,255,255,0.28); font-style: italic; }
+.dc-text {
+  font-family: 'Cormorant Garamond', serif; font-size: 0.92rem; font-weight: 300;
+  line-height: 1.85; color: var(--text-secondary);
+  white-space: pre-wrap; word-break: break-word;
+}
+.dc-foot {
+  padding: 0.9rem 1.4rem; border-top: 1px solid var(--divider);
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+}
+/* sender toggle */
+.from-toggle { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
+.from-lbl { font-size: 0.58rem; color: var(--text-tertiary); letter-spacing: 0.12em; text-transform: uppercase; }
+.tog-grp {
+  display: flex; border: 1px solid var(--glass-border); border-radius: 8px; overflow: hidden;
+}
+.tog-opt {
+  padding: 0.38rem 0.85rem; cursor: pointer;
+  font-family: 'Jost', sans-serif; font-size: 0.62rem;
+  font-weight: 300; letter-spacing: 0.1em; color: var(--text-tertiary);
+  background: transparent; border: none; transition: all 0.14s;
+}
+.tog-opt.on { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+.tog-opt:hover:not(.on) { background: rgba(255,255,255,0.04); }
+
+/* ── EMPTY / LOADING ──────────────────────────── */
+.loading-wrap {
+  display: flex; align-items: center; justify-content: center;
+  padding: 6rem 2rem;
+  font-size: 0.68rem; color: var(--text-tertiary);
+  letter-spacing: 0.22em; text-transform: uppercase;
+}
+.empty-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6rem 2rem; gap: 0.75rem; text-align: center;
+}
+.empty-icon { font-size: 1.6rem; opacity: 0.22; }
+.empty-ttl {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem; font-weight: 300; color: var(--text-tertiary);
+}
+.empty-sub { font-size: 0.64rem; color: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
+
+/* ── TOP BAR ──────────────────────────────────── */
+.top-bar {
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-bottom: 1.4rem; flex-wrap: wrap;
+}
+
+/* ── TOAST ────────────────────────────────────── */
+#toasts {
+  position: fixed; bottom: 2rem; right: 2rem;
+  z-index: 9999; display: flex; flex-direction: column;
+  gap: 0.5rem; pointer-events: none;
+}
+.toast {
+  background: rgba(18,18,16,0.97);
+  border: 1px solid var(--glass-border-hi);
+  border-radius: 10px; padding: 0.7rem 1.1rem;
+  font-size: 0.7rem; letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  backdrop-filter: blur(16px);
+  animation: t-in 0.18s ease;
+  pointer-events: auto; max-width: 320px;
+}
+.toast.ok  { border-color: rgba(52,211,153,0.3); color: var(--green); }
+.toast.err { border-color: rgba(248,113,113,0.3); color: var(--red); }
+@keyframes t-in { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: none; } }
+
+/* ── EMAIL ENTRY ──────────────────────────────── */
+.em-list { display: flex; flex-direction: column; gap: 1rem; }
+.em-card { padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.em-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.em-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; flex-shrink: 0; }
+.em-name { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; color: var(--text-primary); }
+.em-meta { font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.2rem; }
+.em-loc  { font-size: 0.66rem; color: var(--text-tertiary); margin-top: 0.12rem; letter-spacing: 0.04em; }
+.em-warn { font-size: 0.66rem; color: var(--amber); letter-spacing: 0.06em; text-transform: uppercase; }
+.em-research { font-size: 0.72rem; color: var(--text-tertiary); line-height: 1.6;
+  border-left: 1px solid var(--divider); padding-left: 0.8rem; }
+.em-input-row { display: flex; gap: 0.6rem; align-items: center; }
+.em-input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+  border-radius: 9px; padding: 0.6rem 0.9rem; color: var(--text-primary);
+  font-size: 0.78rem; outline: none; transition: border-color 0.2s; }
+.em-input:focus { border-color: rgba(255,255,255,0.28); }
+.em-input::placeholder { color: var(--text-tertiary); }
+.em-input:disabled { opacity: 0.4; }
+.em-save { padding: 0.6rem 1.2rem; flex-shrink: 0; }
+.em-li { padding: 0.6rem 1rem; flex-shrink: 0; text-decoration: none; font-size: 0.68rem; letter-spacing: 0.12em; }
+
+/* ── RECENTS ──────────────────────────────────── */
+.rec-list { display: flex; flex-direction: column; gap: 0.7rem; }
+.rec-item {
+  background: var(--glass-bg);
+  background-image: linear-gradient(155deg, rgba(255,255,255,0.04), transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  padding: 1rem 1.2rem;
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  transition: border-color 0.18s;
+}
+.rec-item:hover { border-color: rgba(255,255,255,0.15); }
+.rec-info { flex: 1; min-width: 0; }
+.rec-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--text-primary); }
+.rec-meta { font-size: 0.7rem; color: var(--text-tertiary); margin-top: 0.15rem; }
+.rec-right { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+.rec-expiry {
+  font-size: 0.6rem; font-weight: 200;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+}
+.rec-expiry.warn { color: var(--amber); }
+.btn-undo {
+  padding: 0.42rem 0.9rem;
+  border-radius: 7px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.64rem; font-weight: 400;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.15s;
+  border: 1px solid var(--glass-border-hi);
+  background: rgba(255,255,255,0.06);
+  color: var(--text-secondary);
+}
+.btn-undo:hover { background: rgba(255,255,255,0.13); color: var(--text-primary); }
+
+/* ── MOBILE MENU BUTTON ───────────────────────── */
+.mob-btn {
+  display: none;
+  position: fixed;
+  top: 1rem; left: 1rem;
+  z-index: 300;
+  width: 40px; height: 40px;
+  background: rgba(10,10,10,0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border-hi);
+  border-radius: 10px;
+  cursor: pointer;
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 5px;
+  transition: background 0.18s;
+}
+.mob-btn:hover { background: rgba(30,30,28,0.85); }
+.mob-btn span {
+  display: block;
+  width: 18px; height: 1.5px;
+  background: var(--text-secondary);
+  border-radius: 2px;
+  transition: all 0.22s ease;
+  transform-origin: center;
+}
+/* X state when open */
+.mob-btn.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.mob-btn.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.mob-btn.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Dim overlay behind sidebar on mobile */
+.mob-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  z-index: 99;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.mob-overlay.visible { display: block; }
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media (max-width: 860px) {
+  .mob-btn { display: flex; }
+
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 200;
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .main { margin-left: 0; width: 100%; padding: 1.4rem 1rem 2rem; padding-top: 4rem; }
+  .dc-drafts { grid-template-columns: 1fr; }
+  .dc-col:first-child { border-right: none; border-bottom: 1px solid var(--divider); }
+
+  /* Research Queue — stack header so badges don't crush the name */
+  .rc-head { flex-direction: column; gap: 0.55rem; }
+  .rc-tags { flex-shrink: unset; margin-top: 0; }
+  .rc-email { margin-left: 0; font-size: 0.64rem; }
+
+  /* Draft Approval — header same stack fix */
+  .dc-head { flex-direction: column; gap: 0.55rem; }
+
+  /* Draft Approval — footer: column so From toggle gets its own row */
+  .dc-foot { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .dc-foot .btn-pick { text-align: center; }
+  .from-toggle { margin-left: 0; justify-content: space-between; }
+  .tog-grp { flex: 1; }
+  .tog-opt { flex: 1; text-align: center; }
+
+  /* Email Entry — input row wraps so Save stays accessible */
+  .em-input-row { flex-wrap: wrap; gap: 0.5rem; }
+  .em-input { min-width: 0; width: 100%; }
+  .em-li { flex: 1; text-align: center; }
+  .em-save { flex: 1; text-align: center; }
+
+  /* Outbox — horizontal scroll wrapper */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -0.5rem; padding: 0 0.5rem; }
+  .data-table { min-width: 520px; font-size: 0.72rem; }
+  .data-table th, .data-table td { padding: 0.45rem 0.55rem; }
+  .col-notes { display: none; }
+
+  /* Recents — wrap action row cleanly */
+  .rec-item { align-items: flex-start; }
+  .rec-right { flex-wrap: wrap; gap: 0.4rem; }
+  .rec-expiry { margin-left: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════════════════ -->
+<div id="login-overlay">
+  <div class="login-card">
+    <img src="logo.svg" class="login-logo" alt="Phelwick &amp; Co."/>
+    <div class="login-rule"></div>
+    <div class="login-lbl"><span class="lbl-desktop">Operations Console &nbsp;·&nbsp; Private Access</span><span class="lbl-mobile">Operations Console<br> &nbsp;·&nbsp; <br>Private Access</span></div>
+    <input class="login-input" id="pw-in" type="password" placeholder="Access key" autocomplete="current-password"/>
+    <button class="login-btn" id="login-btn">Enter</button>
+    <div class="login-err hidden" id="login-err">Incorrect access key.</div>
+  </div>
+</div>
+
+<!-- ══ APP ════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+<!-- Mobile menu button -->
+<button class="mob-btn" id="mob-btn" aria-label="Menu" onclick="toggleMob()">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- Dim overlay (tap to close) -->
+<div class="mob-overlay" id="mob-overlay" onclick="closeMob()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <img src="logo.svg" class="sb-logo" alt=""/>
+    <div class="sb-tag">Operations Console</div>
+    <div class="sb-rule"></div>
+    <nav class="nav-list">
+      <div class="nav-item active" data-v="candidates" onclick="go('candidates');closeMob()">
+        <span class="nav-icon">○</span><span class="nav-lbl">Candidates</span>
+        <span class="nav-badge hi" id="nb-c">0</span>
+      </div>
+      <div class="nav-item" data-v="research" onclick="go('research');closeMob()">
+        <span class="nav-icon">◇</span><span class="nav-lbl">Research Queue</span>
+        <span class="nav-badge hi" id="nb-r">0</span>
+      </div>
+      <div class="nav-item" data-v="emails" onclick="go('emails');closeMob()">
+        <span class="nav-icon">@</span><span class="nav-lbl">Email Entry</span>
+        <span class="nav-badge hi" id="nb-em">0</span>
+      </div>
+      <div class="nav-item" data-v="drafts" onclick="go('drafts');closeMob()">
+        <span class="nav-icon">▷</span><span class="nav-lbl">Draft Approval</span>
+        <span class="nav-badge hi" id="nb-d">0</span>
+      </div>
+      <div class="nav-item" data-v="outbox" onclick="go('outbox');closeMob()">
+        <span class="nav-icon">✓</span><span class="nav-lbl">Outbox</span>
+      </div>
+      <div class="nav-item" data-v="recents" onclick="go('recents');closeMob()">
+        <span class="nav-icon">↩</span><span class="nav-lbl">Recents</span>
+        <span class="nav-badge" id="nb-rec" style="display:none">0</span>
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div>Phelwick &amp; Co.</div>
+      <div>Private Infrastructure</div>
+      <div class="sb-signout" onclick="logout()">Sign out</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main"></main>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<script>
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+const S = {
+  view: 'candidates',
+  pw: '',
+  loading: false,
+  candidates: [],
+  research: [],
+  rejectedResearch: [],
+  drafts: [],
+  needsReview: [],
+  followups: [],
+  sent: [],
+  emails: [],
+  sf: {},   // sendFrom per rowIndex
+};
+
+/* ════════════════════════════════════════════════
+   UTILS
+════════════════════════════════════════════════ */
+function h(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function nl(s) { return h(s).replace(/\n/g,'<br>'); }
+
+function score_badge(v) {
+  if (!v) return '';
+  const u = String(v).toUpperCase();
+  if (u === 'HIGH')   return `<span class="badge b-green">High</span>`;
+  if (u === 'MEDIUM') return `<span class="badge b-amber">Medium</span>`;
+  if (u === 'LOW')    return `<span class="badge b-red">Low</span>`;
+  return `<span class="badge b-dim">${h(v)}</span>`;
+}
+function src_badge(t) {
+  if (!t) return '';
+  const u = String(t).toUpperCase();
+  if (u === 'LINKEDIN') return `<span class="badge b-dim">LinkedIn</span>`;
+  if (u === 'NEWS')     return `<span class="badge b-amber">News</span>`;
+  return `<span class="badge b-dim">${h(t)}</span>`;
+}
+
+/* ════════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════════ */
+async function tryLogin() {
+  const pw = document.getElementById('pw-in').value.trim();
+  if (!pw) return;
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/proxy?action=ping', { headers: { 'x-app-password': pw } });
+    if (r.status === 401) {
+      document.getElementById('login-err').classList.remove('hidden');
+      btn.disabled = false;
+      return;
+    }
+    S.pw = pw;
+    sessionStorage.setItem('ops_pw', pw);
+    document.getElementById('login-overlay').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    loadAll();
+  } catch(e) {
+    const el = document.getElementById('login-err');
+    el.textContent = 'Connection error — is APPS_SCRIPT_URL set in Vercel?';
+    el.classList.remove('hidden');
+    btn.disabled = false;
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('ops_pw');
+  S.pw = '';
+  document.getElementById('login-overlay').classList.remove('hidden');
+  document.getElementById('login-err').classList.add('hidden');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('pw-in').value = '';
+  document.getElementById('login-btn').disabled = false;
+}
+
+/* ════════════════════════════════════════════════
+   API
+════════════════════════════════════════════════ */
+async function GET(action) {
+  const r = await fetch('/api/proxy?action=' + encodeURIComponent(action), {
+    headers: { 'x-app-password': S.pw }
+  });
+  if (r.status === 401) { logout(); return null; }
+  const data = await r.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+async function POST(body) {
+  const r = await fetch('/api/proxy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-app-password': S.pw },
+    body: JSON.stringify(body),
+  });
+  if (r.status === 401) { logout(); return null; }
+  const data = await r.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+async function loadAll() {
+  S.loading = true;
+  draw();
+  try {
+    const [cR, pR] = await Promise.all([GET('candidates'), GET('pipeline')]);
+    if (cR) S.candidates = cR.rows || [];
+    if (pR) {
+      S.research         = pR.awaitingResearch || [];
+      S.rejectedResearch = pR.rejectedResearch || [];
+      S.drafts           = pR.awaitingDraft    || [];
+      S.followups        = pR.followups        || [];
+      S.sent             = pR.sent             || [];
+      S.emails           = pR.missingEmail     || [];
+      S.needsReview      = pR.needsReview      || [];
+    }
+    badges();
+  } catch(e) {
+    toast('Load failed — ' + e.message, 'err');
+  }
+  S.loading = false;
+  draw();
+}
+
+/* ════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════ */
+function go(v) {
+  S.view = v;
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.v === v)
+  );
+  draw();
+}
+
+function badges() {
+  const set = (id, n) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = n;
+    el.className = 'nav-badge' + (n > 0 ? ' hi' : '');
+  };
+  set('nb-c',  S.candidates.length);
+  set('nb-r',  S.research.length);
+  set('nb-em', S.emails.length);
+  set('nb-d',  S.drafts.length + S.needsReview.length + S.followups.length);
+}
+
+/* ════════════════════════════════════════════════
+   RENDER
+════════════════════════════════════════════════ */
+function draw() {
+  const el = document.getElementById('main');
+  if (!el) return;
+  if (S.loading) { el.innerHTML = `<div class="loading-wrap">Loading</div>`; return; }
+  if      (S.view === 'candidates') el.innerHTML = vCandidates();
+  else if (S.view === 'research')   el.innerHTML = vResearch();
+  else if (S.view === 'emails')     el.innerHTML = vEmails();
+  else if (S.view === 'drafts')     el.innerHTML = vDrafts();
+  else if (S.view === 'recents')    el.innerHTML = vRecents();
+  else                              el.innerHTML = vOutbox();
+}
+
+/* ── CANDIDATES ────────────────────────────────── */
+function vCandidates() {
+  const L = S.candidates;
+  let o = `<div class="page-hdr">
+    <h1>Candidates</h1>
+    <div class="sub">${L.length} pending review</div>
+  </div>
+  <div class="top-bar">
+    <button class="btn btn-ghost" onclick="loadAll()">Refresh</button>
+  </div>`;
+  if (!L.length) return o + empty('No pending candidates', 'Bot 1 surfaces new leads daily at 06:00');
+  o += '<div class="cand-grid">';
+  L.forEach(c => { o += `
+    <div class="cand-card" id="cc-${c.rowIndex}">
+      <div>
+        <div class="cand-name">${h(c.name)}</div>
+        <div class="cand-role">
+          <strong>${h(c.title)}</strong><br>
+          ${h(c.company)}${c.location ? ' &nbsp;·&nbsp; ' + h(c.location) : ''}
+        </div>
+      </div>
+      <div class="cand-tags">
+        ${src_badge(c.sourceType)}
+        ${c.linkedin ? `<a href="${h(c.linkedin)}" target="_blank" rel="noopener"
+          style="font-size:0.62rem;color:var(--text-tertiary);text-decoration:underline;text-underline-offset:3px;letter-spacing:0.06em">
+          LinkedIn ↗</a>` : ''}
+      </div>
+      <div class="cand-actions">
+        <button class="btn btn-keep"    onclick="keepCand(${c.rowIndex})">Keep</button>
+        <button class="btn btn-discard" onclick="discardCand(${c.rowIndex})">Discard</button>
+      </div>
+    </div>`; });
+  o += '</div>';
+  return o;
+}
+
+/* ── RESEARCH ──────────────────────────────────── */
+function vResearch() {
+  const L  = S.research;
+  const RJ = S.rejectedResearch;
+  let o = `<div class="page-hdr">
+    <h1>Research Queue</h1>
+    <div class="sub">${L.length} awaiting approval${RJ.length ? ` &nbsp;&middot;&nbsp; <span style="color:var(--text-tertiary)">${RJ.length} rejected</span>` : ''}</div>
+  </div>
+  <div class="top-bar">
+    <button class="btn btn-ghost" onclick="loadAll()">Refresh</button>
+  </div>`;
+  if (!L.length && !RJ.length) return o + empty('Research queue is clear', 'Bot 2 and 3 populate this after enrichment');
+  if (L.length) {
+    o += '<div class="rc-list">';
+    L.forEach(r => {
+      const isLow   = r.score === 'LOW';
+      const dupWarn = r.emailDup && r.emailDup.includes('DUPLICATE');
+      const botErr  = r.notes && r.notes.includes('RETRY') ? (r.notes.match(/RETRY[^\n]*/)||[''])[0] : '';
+      o += `
+    <div class="rc-card" id="rc-${r.rowIndex}">
+      <div class="rc-head">
+        <div>
+          <div class="rc-name">${h(r.name)}</div>
+          <div class="rc-sub">${h(r.title)}${r.title && r.company ? ' &nbsp;&middot;&nbsp; ' : ''}${h(r.company)}${r.location ? ' &nbsp;&middot;&nbsp; ' + h(r.location) : ''}</div>
+        </div>
+        <div class="rc-tags">
+          ${score_badge(r.score)}
+          ${r.market ? `<span class="badge b-dim">${h(r.market)}</span>` : ''}
+          ${r.portfolio ? `<span class="badge b-dim">${h(r.portfolio)}</span>` : ''}
+          ${r.email
+            ? `<span class="badge b-green" title="${h(r.email)}">Email &#10003;</span>`
+            : `<span class="badge b-red">No email</span>`}
+          ${dupWarn ? `<span class="badge b-amber">Dup email</span>` : ''}
+        </div>
+      </div>
+      <div class="rc-body">
+        ${isLow ? `<div style="font-size:0.68rem;color:var(--amber);padding:0.3rem 0 0.1rem">Scored LOW &#8212; insufficient public data. Cannot proceed to drafting.</div>` : ''}
+        ${botErr ? `<div style="font-size:0.68rem;color:var(--amber);background:var(--amber-dim);padding:0.45rem 0.8rem;border-radius:6px;margin-bottom:0.3rem">${h(botErr)}</div>` : ''}
+        ${dupWarn ? `<div style="font-size:0.68rem;color:var(--amber);border-left:2px solid rgba(245,158,11,0.4);padding-left:0.7rem;margin-bottom:0.3rem">Duplicate email &#8212; this address is already in the pipeline. Approve only if this is a different contact at the same domain.</div>` : ''}
+        ${r.research ? `<div>
+          <div class="sec-lbl">Research Summary</div>
+          <div class="sec-text">${nl(r.research)}</div>
+        </div>` : ''}
+        ${r.deep ? `<div>
+          <div class="sec-lbl">Deep Research</div>
+          <div class="sec-text" style="max-height:200px">${nl(r.deep)}</div>
+        </div>` : ''}
+        ${r.rationale ? `<div>
+          <div class="sec-lbl">Score Rationale</div>
+          <div class="sec-text" style="max-height:80px;font-size:0.82rem">${nl(r.rationale)}</div>
+        </div>` : ''}
+      </div>
+      <div class="rc-foot">
+        ${isLow
+          ? `<button class="btn btn-ok" onclick="overrideScore(${r.rowIndex})">Override to Medium</button>
+             <button class="btn btn-no" onclick="noResearch(${r.rowIndex})">Dismiss</button>
+             <span style="font-size:0.66rem;color:var(--text-tertiary)">Scored LOW &#8212; override if you know this person is legitimate</span>`
+          : `<button class="btn btn-ok" onclick="okResearch(${r.rowIndex})">Approve</button>
+             <button class="btn btn-no" onclick="noResearch(${r.rowIndex})">Reject</button>`
+        }
+        ${r.email ? `<span class="rc-email">${h(r.email)}</span>` : ''}
+      </div>
+    </div>`;
+    });
+    o += '</div>';
+  }
+  if (RJ.length) {
+    o += `<div class="page-hdr" style="margin-top:2rem">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:300;color:var(--text-tertiary)">Rejected</h2>
+      <div class="sub">${RJ.length} previously rejected &#8212; re-open to return to queue</div>
+    </div><div class="rc-list">`;
+    RJ.forEach(r => {
+      o += `<div class="rc-card" style="opacity:0.6" id="rj-${r.rowIndex}">
+        <div class="rc-head">
+          <div>
+            <div class="rc-name">${h(r.name)}</div>
+            <div class="rc-sub">${h(r.title)}${r.title && r.company ? ' &nbsp;&middot;&nbsp; ' : ''}${h(r.company)}</div>
+          </div>
+          <div class="rc-tags">
+            ${score_badge(r.score)}
+            ${r.market ? `<span class="badge b-dim">${h(r.market)}</span>` : ''}
+          </div>
+        </div>
+        <div class="rc-foot">
+          <button class="btn btn-ghost" onclick="reopenResearch(${r.rowIndex})">Re-open</button>
+          ${r.rationale ? `<span class="rc-email" style="flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(r.rationale.substring(0,90))}</span>` : ''}
+        </div>
+      </div>`;
+    });
+    o += '</div>';
+  }
+  return o;
+}
+
+/* ── EMAIL ENTRY ───────────────────────────────── */
+function vEmails() {
+  const L = S.emails;
+  let o = `<div class="page-hdr">
+    <div class="ttl">Email Entry</div>
+    <div class="sub">${L.length} lead${L.length !== 1 ? 's' : ''} awaiting email</div>
+  </div>
+  <div class="top-bar">
+    <button class="btn btn-ghost" onclick="loadAll()">Refresh</button>
+  </div>`;
+  if (!L.length) return o + empty('No emails needed', 'All scored leads have an email address on file');
+  o += '<div class="em-list">';
+  L.forEach(function(r) {
+    const notFound = r.emailDup && r.emailDup.includes('NOT FOUND');
+    o += `<div class="glass em-card">
+      <div class="em-top">
+        <div>
+          <div class="em-name">${h(r.name)}</div>
+          <div class="em-meta">${h(r.title)}${r.title && r.company ? ' · ' : ''}${h(r.company)}</div>
+          ${r.location ? `<div class="em-loc">${h(r.location)}</div>` : ''}
+        </div>
+        <div class="em-badges">
+          ${score_badge(r.score)}
+        </div>
+      </div>
+      ${notFound ? `<div class="em-warn">Bot 3 could not find this email automatically</div>` : ''}
+      ${r.research ? `<div class="em-research">${h(r.research)}</div>` : ''}
+      <div class="em-input-row">
+        <input class="em-input" id="emi-${r.rowIndex}" type="email"
+          placeholder="Enter email address" autocomplete="off"
+          onkeydown="if(event.key==='Enter') saveEmail(${r.rowIndex})"/>
+        ${r.linkedin ? `<a class="btn btn-ghost em-li" href="https://mailmeteor.com/tools/linkedin-email-finder?linkedin-url=${encodeURIComponent(r.linkedin)}" target="_blank" rel="noopener">Find Email ↗</a>` : ''}
+        <button class="btn btn-action em-save" onclick="saveEmail(${r.rowIndex})">Save</button>
+      </div>
+    </div>`;
+  });
+  return o + '</div>';
+}
+
+async function saveEmail(rowIndex) {
+  const input = document.getElementById('emi-' + rowIndex);
+  if (!input) return;
+  const email = input.value.trim();
+  if (!email || !email.includes('@') || !email.includes('.')) {
+    toast('Enter a valid email address', 'err'); return;
+  }
+  input.disabled = true;
+  const btn = input.nextElementSibling;
+  if (btn) btn.disabled = true;
+  try {
+    await POST({ action: 'setEmail', rowIndex, email });
+    S.emails = S.emails.filter(function(e) { return e.rowIndex !== rowIndex; });
+    badges(); draw();
+    toast('Email saved — Bot 4 will draft within 5 minutes', 'ok');
+  } catch(e) {
+    if (input) input.disabled = false;
+    if (btn) btn.disabled = false;
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+/* ── DRAFTS ────────────────────────────────────── */
+function vDrafts() {
+  const L   = S.drafts;
+  const NMR = S.needsReview;
+  let o = `<div class="page-hdr">
+    <h1>Draft Approval</h1>
+    <div class="sub">${L.length} awaiting selection${NMR.length ? ` &nbsp;·&nbsp; <span style="color:var(--amber)">${NMR.length} need manual research</span>` : ''}</div>
+  </div>
+  <div class="top-bar">
+    <button class="btn btn-action" onclick="sendNow()">Send all approved ↗</button>
+    <button class="btn btn-ghost"  onclick="loadAll()">Refresh</button>
+  </div>`;
+  if (!L.length && !NMR.length) return o + empty('No drafts pending', 'Bot 4 drafts emails after research is approved');
+  if (!L.length && NMR.length) o += `<div style="margin-bottom:1.2rem"></div>`;
+  o += '<div class="dc-list">';
+  L.forEach(d => {
+    const sf = S.sf[d.rowIndex] || 'director@phelwick.pro';
+    o += `
+    <div class="dc-card" id="dc-${d.rowIndex}">
+      <div class="dc-head">
+        <div>
+          <div class="rc-name">${h(d.name)}</div>
+          <div class="rc-sub">${h(d.title)}${d.title && d.company ? ' &nbsp;·&nbsp; ' : ''}${h(d.company)}</div>
+        </div>
+        <div class="rc-tags">
+          ${score_badge(d.score)}
+          ${d.market ? `<span class="badge b-dim">${h(d.market)}</span>` : ''}
+          ${d.email ? `<span class="badge b-dim">${h(d.email)}</span>` : ''}
+        </div>
+      </div>
+      <div class="dc-drafts">
+        <div class="dc-col">
+          <div class="dc-col-head">
+            <span class="dc-col-lbl">Draft A</span>
+            <span class="dc-from">director@phelwick.pro</span>
+          </div>
+          ${d.subjectA ? `<div style="font-size:0.62rem;color:var(--text-tertiary);letter-spacing:0.06em;margin-bottom:0.7rem;font-style:italic">Subject: ${h(d.subjectA)}</div>` : ''}
+          <div class="dc-text">${h(d.draftA)}</div>
+        </div>
+        <div class="dc-col">
+          <div class="dc-col-head">
+            <span class="dc-col-lbl">Draft B</span>
+            <span class="dc-from">partnerships@phelwick.pro</span>
+          </div>
+          ${d.subjectB ? `<div style="font-size:0.62rem;color:var(--text-tertiary);letter-spacing:0.06em;margin-bottom:0.7rem;font-style:italic">Subject: ${h(d.subjectB)}</div>` : ''}
+          <div class="dc-text">${h(d.draftB || '—')}</div>
+        </div>
+      </div>
+      <div class="dc-foot">
+        <button class="btn btn-pick" onclick="pickDraft(${d.rowIndex},'A')">Select A</button>
+        <button class="btn btn-pick" onclick="pickDraft(${d.rowIndex},'B')">Select B</button>
+        <button class="btn btn-discard" style="opacity:0.6" onclick="clearDraft(${d.rowIndex})">Clear Draft</button>
+        <button class="btn btn-discard" style="opacity:0.6" onclick="discardPipeline(${d.rowIndex})">Discard</button>
+        <div class="from-toggle">
+          <span class="from-lbl">From</span>
+          <div class="tog-grp" id="tog-${d.rowIndex}">
+            <button class="tog-opt${sf==='director@phelwick.pro'?' on':''}"
+              onclick="setSF(${d.rowIndex},'director@phelwick.pro')">Director</button>
+            <button class="tog-opt${sf==='partnerships@phelwick.pro'?' on':''}"
+              onclick="setSF(${d.rowIndex},'partnerships@phelwick.pro')">Partnerships</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  o += '</div>';
+
+  if (NMR.length) {
+    o += `<div class="page-hdr" style="margin-top:2rem">
+      <h2 style="font-size:1rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--amber)">Needs Manual Research</h2>
+      <div class="sub">Bot 4 could not find a verifiable fact — add one to the Deep Research column, then retry</div>
+    </div><div class="dc-list">`;
+    NMR.forEach(r => {
+      o += `<div class="dc-card nmr-card" id="nmr-${r.rowIndex}">
+        <div class="dc-head">
+          <div>
+            <div class="rc-name">${h(r.name)}</div>
+            <div class="rc-sub">${h(r.title)}${r.title && r.company ? ' &nbsp;·&nbsp; ' : ''}${h(r.company)}</div>
+          </div>
+          <div class="rc-tags">
+            ${score_badge(r.score)}
+            ${r.market ? `<span class="badge b-dim">${h(r.market)}</span>` : ''}
+            <span class="badge b-amber">No verifiable fact</span>
+          </div>
+        </div>
+        ${r.research ? `<div class="rc-body"><div>
+          <div class="sec-lbl">Research Summary</div>
+          <div class="sec-text" style="font-size:0.8rem">${nl(r.research)}</div>
+        </div></div>` : ''}
+        <div style="padding:1rem 1.4rem;border-top:1px solid var(--divider)">
+          <div class="sec-lbl" style="margin-bottom:0.5rem">Add verifiable fact for email opener</div>
+          <textarea class="em-input" id="nmr-fact-${r.rowIndex}" rows="3"
+            style="width:100%;resize:vertical;font-family:'Cormorant Garamond',serif;font-size:0.88rem;line-height:1.7;min-height:72px"
+            placeholder="e.g. Your expansion into Dubai South &#8212; 3 new towers signed Q1 2025 &#8212; is the kind of move that..."></textarea>
+        </div>
+        <div class="dc-foot">
+          <button class="btn btn-action" onclick="saveNmrFact(${r.rowIndex})">Save &amp; retry</button>
+          <button class="btn btn-ghost" style="opacity:0.55" onclick="clearNmr(${r.rowIndex})">Retry without fact</button>
+          <button class="btn btn-discard" style="opacity:0.6" onclick="discardPipeline(${r.rowIndex})">Discard</button>
+        </div>
+      </div>`;
+    });
+    o += '</div>';
+  }
+
+  if (S.followups.length) {
+    o += `<div class="page-hdr" style="margin-top:2rem">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:300">Follow-up Drafts</h2>
+      <div class="sub">${S.followups.length} awaiting send &#8212; Bot 5 drafted these after an ambiguous reply</div>
+    </div><div class="dc-list">`;
+    S.followups.forEach(d => {
+      o += `<div class="dc-card" id="fu-${d.rowIndex}">
+        <div class="dc-head">
+          <div>
+            <div class="rc-name">${h(d.name)}</div>
+            <div class="rc-sub">${h(d.title)}${d.title && d.company ? ' &nbsp;&middot;&nbsp; ' : ''}${h(d.company)}${d.followupCount ? ' &nbsp;&middot;&nbsp; Follow-up ' + d.followupCount + ' of 2' : ''}</div>
+          </div>
+          <div class="rc-tags">
+            ${score_badge(d.score)}
+            ${d.market ? `<span class="badge b-dim">${h(d.market)}</span>` : ''}
+            ${d.email ? `<span class="badge b-dim">${h(d.email)}</span>` : ''}
+          </div>
+        </div>
+        <div class="dc-col" style="padding:1.2rem 1.4rem">
+          <div class="dc-text">${h(d.followupDraft)}</div>
+        </div>
+        <div class="dc-foot">
+          <button class="btn btn-pick" onclick="approveFollowup(${d.rowIndex},'director@phelwick.pro')">Send &#8212; Director</button>
+          <button class="btn btn-ghost" onclick="approveFollowup(${d.rowIndex},'partnerships@phelwick.pro')">Send &#8212; Partnerships</button>
+        </div>
+      </div>`;
+    });
+    o += '</div>';
+  }
+
+  return o;
+}
+
+/* ── OUTBOX ────────────────────────────────────── */
+function vOutbox() {
+  const L = S.sent;
+  let o = `<div class="page-hdr">
+    <h1>Outbox</h1>
+    <div class="sub">${L.length} emails sent</div>
+  </div>
+  <div class="top-bar">
+    <button class="btn btn-ghost" onclick="loadAll()">Refresh</button>
+  </div>`;
+  if (!L.length) return o + empty('Outbox is empty', 'Approved drafts are dispatched by Bot 4');
+  o += `<div class="glass"><div class="card-lbl">Sent Correspondence</div>
+  <div class="table-scroll">
+  <table class="data-table"><thead><tr>
+    <th>Name</th><th>Company</th><th>Email</th><th>Market</th><th>Status</th><th>Reply</th><th class="col-notes">Notes</th>
+  </tr></thead><tbody>`;
+  L.forEach(r => {
+    const confirmed = r.clientStatus === 'CONFIRMED' || r.sendStatus === 'CONFIRMED';
+    const denied    = r.clientStatus === 'DENIED';
+    let replyBadge = '';
+    if      (r.replyClass === 'CONFIRMED')  replyBadge = `<span class="badge b-green">Confirmed</span>`;
+    else if (r.replyClass === 'DENIED')     replyBadge = `<span class="badge b-red">Opted out</span>`;
+    else if (r.replyClass === 'RE_EMAIL')   replyBadge = `<span class="badge b-amber">Replied</span>`;
+    else if (r.replyClass === 'AUTO_REPLY') replyBadge = `<span class="badge b-dim">Auto-reply</span>`;
+    const statusBadge = confirmed
+      ? `<span class="badge b-green">Confirmed</span>`
+      : denied
+      ? `<span class="badge b-red">Opted out</span>`
+      : `<span class="badge b-dim">Sent</span>`;
+    const rowStyle = confirmed ? 'background:rgba(52,211,153,0.04)' : denied ? 'background:rgba(248,113,113,0.03)' : '';
+    o += `<tr style="${rowStyle}">
+      <td>
+        <span style="color:var(--text-primary)">${h(r.name)}</span><br>
+        <span style="font-size:0.68rem;color:var(--text-tertiary)">${h(r.title)}</span>
+      </td>
+      <td>${h(r.company)}</td>
+      <td style="font-size:0.72rem">${h(r.email)}</td>
+      <td>${r.market ? `<span class="badge b-dim">${h(r.market)}</span>` : ''}</td>
+      <td>${statusBadge}</td>
+      <td>${replyBadge}${r.reply ? `<div style="font-size:0.62rem;color:var(--text-tertiary);margin-top:0.3rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${h(r.reply)}">${h(r.reply.substring(0,60))}${r.reply.length>60?'&#8230;':''}</div>` : ''}</td>
+      <td class="col-notes" style="font-size:0.68rem;color:var(--text-tertiary);max-width:160px">${h(r.notes)}</td>
+    </tr>`;
+  });
+  o += '</tbody></table></div></div>';
+  return o;
+}
+
+function empty(title, sub) {
+  return `<div class="empty-wrap">
+    <div class="empty-icon">○</div>
+    <div class="empty-ttl">${h(title)}</div>
+    <div class="empty-sub">${h(sub)}</div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════════
+   ACTIONS
+════════════════════════════════════════════════ */
+async function keepCand(idx) { await _decide(idx, 'KEEP'); }
+async function discardCand(idx) { await _decide(idx, 'DISCARD'); }
+
+async function _decide(idx, decision) {
+  const item  = S.candidates.find(c => c.rowIndex === idx);
+  const snap  = [...S.candidates];
+  S.candidates = S.candidates.filter(c => c.rowIndex !== idx);
+  badges(); draw();
+  try {
+    await POST({ action: 'decideCandidate', rowIndex: idx, decision });
+    if (item) recPush({ id: Date.now(), type: 'candidate', rowIndex: idx,
+      name: item.name, company: item.company, action: decision, ts: Date.now(), snapshot: item });
+    toast(decision === 'KEEP' ? 'Kept — will promote on next Bot 2 run' : 'Discarded', 'ok');
+  } catch(e) {
+    S.candidates = snap; badges(); draw();
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function okResearch(idx) { await _research(idx, 'OK'); }
+async function noResearch(idx) { await _research(idx, 'NO'); }
+
+async function _research(idx, decision) {
+  const item  = S.research.find(r => r.rowIndex === idx);
+  const snap  = [...S.research];
+  S.research = S.research.filter(r => r.rowIndex !== idx);
+  badges(); draw();
+  try {
+    await POST({ action: 'approveResearch', rowIndex: idx, decision });
+    if (item) recPush({ id: Date.now(), type: 'research', rowIndex: idx,
+      name: item.name, company: item.company, action: decision, ts: Date.now(), snapshot: item });
+    toast(decision === 'OK' ? 'Approved — Bot 4 will draft on next run' : 'Rejected', 'ok');
+  } catch(e) {
+    S.research = snap; badges(); draw();
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+function setSF(idx, alias) {
+  S.sf[idx] = alias;
+  const grp = document.getElementById('tog-' + idx);
+  if (!grp) return;
+  grp.querySelectorAll('.tog-opt').forEach((btn, i) => {
+    btn.classList.toggle('on', i === 0
+      ? alias === 'director@phelwick.pro'
+      : alias === 'partnerships@phelwick.pro');
+  });
+}
+
+async function clearNmr(idx) {
+  const card = document.getElementById('nmr-' + idx);
+  if (card) card.style.opacity = '0.5';
+  try {
+    await POST({ action: 'clearNmrFlag', rowIndex: idx });
+    S.needsReview = S.needsReview.filter(r => r.rowIndex !== idx);
+    badges(); draw();
+    toast('Flag cleared — Bot 4 will retry within 5 minutes', 'ok');
+  } catch(e) {
+    if (card) card.style.opacity = '';
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function saveNmrFact(idx) {
+  const ta   = document.getElementById('nmr-fact-' + idx);
+  const fact = ta ? ta.value.trim() : '';
+  const card = document.getElementById('nmr-' + idx);
+  if (card) card.style.opacity = '0.5';
+  try {
+    if (fact) await POST({ action: 'saveDeepResearch', rowIndex: idx, fact });
+    await POST({ action: 'clearNmrFlag', rowIndex: idx });
+    S.needsReview = S.needsReview.filter(r => r.rowIndex !== idx);
+    badges(); draw();
+    toast(fact ? 'Fact saved — Bot 4 will retry within 5 minutes' : 'Flag cleared — Bot 4 will retry within 5 minutes', 'ok');
+  } catch(e) {
+    if (card) card.style.opacity = '';
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function overrideScore(idx) {
+  const card = document.getElementById('rc-' + idx);
+  if (card) card.style.opacity = '0.5';
+  try {
+    await POST({ action: 'overrideScore', rowIndex: idx });
+    const item = S.research.find(r => r.rowIndex === idx);
+    S.research = S.research.filter(r => r.rowIndex !== idx);
+    badges(); draw();
+    toast('Set to Medium & approved — Bot 3 will run within 5 minutes', 'ok');
+  } catch(e) {
+    if (card) card.style.opacity = '';
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function reopenResearch(idx) {
+  const card = document.getElementById('rj-' + idx);
+  if (card) card.style.opacity = '0.5';
+  try {
+    await POST({ action: 'reopenResearch', rowIndex: idx });
+    const item = S.rejectedResearch.find(r => r.rowIndex === idx);
+    S.rejectedResearch = S.rejectedResearch.filter(r => r.rowIndex !== idx);
+    if (item) { item.researchOk = ''; S.research.push(item); }
+    badges(); draw();
+    toast('Re-opened — appears in Research Queue', 'ok');
+  } catch(e) {
+    if (card) card.style.opacity = '';
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function approveFollowup(idx, sf) {
+  const card = document.getElementById('fu-' + idx);
+  if (card) card.style.opacity = '0.5';
+  try {
+    await POST({ action: 'approveFollowup', rowIndex: idx, sendFrom: sf || 'director@phelwick.pro' });
+    S.followups = S.followups.filter(r => r.rowIndex !== idx);
+    badges(); draw();
+    toast('Follow-up sent from ' + (sf || 'director@phelwick.pro').split('@')[0], 'ok');
+  } catch(e) {
+    if (card) card.style.opacity = '';
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function pickDraft(idx, pick) {
+  const item  = S.drafts.find(d => d.rowIndex === idx);
+  const sf    = S.sf[idx] || 'director@phelwick.pro';
+  const snap  = [...S.drafts];
+  S.drafts = S.drafts.filter(d => d.rowIndex !== idx);
+  badges(); draw();
+  try {
+    await POST({ action: 'approveDraft', rowIndex: idx, approval: pick, sendFrom: sf });
+    if (item) recPush({ id: Date.now(), type: 'draft', rowIndex: idx,
+      name: item.name, company: item.company, action: pick, ts: Date.now(), snapshot: item });
+    toast(`Draft ${pick} queued from ${sf.split('@')[0]}`, 'ok');
+  } catch(e) {
+    S.drafts = snap; badges(); draw();
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function clearDraft(idx) {
+  const item = S.drafts.find(d => d.rowIndex === idx);
+  if (!item) return;
+  const snap = [...S.drafts];
+  S.drafts = S.drafts.filter(d => d.rowIndex !== idx);
+  badges(); draw();
+  try {
+    await POST({ action: 'clearDraft', rowIndex: idx });
+    recPush({ id: Date.now(), type: 'draft_clear', rowIndex: idx,
+      name: item.name, company: item.company, action: 'CLEAR_DRAFT', ts: Date.now(), snapshot: item });
+    toast('Draft cleared — undo available in Recents for 3 minutes', 'ok');
+  } catch(e) {
+    S.drafts = snap; badges(); draw();
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function discardPipeline(idx) {
+  let item  = S.drafts.find(d => d.rowIndex === idx);
+  let from  = 'draft';
+  if (!item) { item = S.needsReview.find(r => r.rowIndex === idx); from = 'nmr'; }
+  const snapDrafts = [...S.drafts];
+  const snapNmr    = [...S.needsReview];
+  if (from === 'nmr') { S.needsReview = S.needsReview.filter(r => r.rowIndex !== idx); }
+  else                { S.drafts = S.drafts.filter(d => d.rowIndex !== idx); }
+  badges(); draw();
+  try {
+    await POST({ action: 'discardPipeline', rowIndex: idx });
+    if (item) recPush({ id: Date.now(), type: 'pipeline_discard', rowIndex: idx,
+      name: item.name, company: item.company, action: 'DISCARD_PIPELINE', ts: Date.now(), snapshot: item, restoresTo: from });
+    toast('Discarded — undo available in Recents for 3 minutes', 'ok');
+  } catch(e) {
+    S.drafts = snapDrafts; S.needsReview = snapNmr; badges(); draw();
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+async function sendNow() {
+  toast('Triggering Bot 4…', '');
+  try {
+    await POST({ action: 'sendNow' });
+    toast('Bot 4 triggered — approved emails are being sent', 'ok');
+    setTimeout(loadAll, 9000);
+  } catch(e) {
+    toast('Failed — ' + e.message, 'err');
+  }
+}
+
+/* ════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════ */
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+  el.textContent = msg;
+  const wrap = document.getElementById('toasts');
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+/* ════════════════════════════════════════════════
+   RECENTS  (localStorage, 3-min expiry)
+════════════════════════════════════════════════ */
+const EXPIRY_MS = 3 * 60 * 1000;
+const REC_KEY   = 'ph_recents';
+
+function recLoad() {
+  try {
+    const raw = localStorage.getItem(REC_KEY);
+    if (!raw) return [];
+    const cutoff = Date.now() - EXPIRY_MS;
+    return JSON.parse(raw).filter(i => i.ts > cutoff);
+  } catch { return []; }
+}
+
+function recSave(list) {
+  localStorage.setItem(REC_KEY, JSON.stringify(list));
+}
+
+function recPush(entry) {
+  const list = recLoad();
+  list.unshift(entry);
+  recSave(list);
+  recBadge();
+}
+
+function recRemove(id) {
+  recSave(recLoad().filter(i => i.id !== id));
+  recBadge();
+}
+
+function recBadge() {
+  const n   = recLoad().length;
+  const el  = document.getElementById('nb-rec');
+  if (!el) return;
+  el.textContent  = n;
+  el.style.display = n > 0 ? '' : 'none';
+}
+
+function recLabel(action) {
+  const map = {
+    KEEP: 'Kept', DISCARD: 'Discarded',
+    OK: 'Research approved', NO: 'Research rejected',
+    A: 'Draft A selected', B: 'Draft B selected',
+    DISCARD_PIPELINE: 'Discarded from pipeline',
+  };
+  return map[action] || action;
+}
+
+function recActionBadgeClass(action) {
+  if (action === 'KEEP' || action === 'OK' || action === 'A' || action === 'B') return 'b-green';
+  if (action === 'NO')     return 'b-amber';
+  if (action === 'DISCARD' || action === 'DISCARD_PIPELINE') return 'b-red';
+  return 'b-dim';
+}
+
+function minsLeft(ts) {
+  return Math.max(0, Math.round((ts + EXPIRY_MS - Date.now()) / 60000));
+}
+
+function timeAgo(ts) {
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 60) return s + 's ago';
+  return Math.round(s / 60) + 'm ago';
+}
+
+/* ── RECENTS VIEW ──────────────────────────────── */
+function vRecents() {
+  const list = recLoad();
+  let o = `<div class="page-hdr">
+    <h1>Recents</h1>
+    <div class="sub">Actions from the last 3 minutes — tap Undo to reverse</div>
+  </div>`;
+  if (!list.length) return o + empty('No recent actions', 'Kept, discarded, approved and rejected items appear here for 3 minutes');
+  o += '<div class="rec-list">';
+  list.forEach(item => {
+    const left = minsLeft(item.ts);
+    const warnClass = left <= 10 ? ' warn' : '';
+    o += `<div class="rec-item" id="rec-${item.id}">
+      <div class="rec-info">
+        <div class="rec-name">${h(item.name)}</div>
+        <div class="rec-meta">
+          ${h(item.company)}${item.company && item.type ? ' &nbsp;·&nbsp; ' : ''}${h(item.type === 'candidate' ? 'Candidate' : item.type === 'research' ? 'Research' : 'Draft')}
+          &nbsp;·&nbsp; ${timeAgo(item.ts)}
+        </div>
+      </div>
+      <div class="rec-right">
+        <span class="badge ${recActionBadgeClass(item.action)}">${recLabel(item.action)}</span>
+        <span class="rec-expiry${warnClass}">${left}m left</span>
+        <button class="btn-undo" onclick="undoAction(${JSON.stringify(item).replace(/"/g,'&quot;')})">Undo</button>
+      </div>
+    </div>`;
+  });
+  o += '</div>';
+  return o;
+}
+
+async function undoAction(item) {
+  const el = document.getElementById('rec-' + item.id);
+  if (el) el.style.opacity = '0.35';
+
+  let apiAction;
+  if (item.type === 'candidate') apiAction = 'undoDecision';
+  else if (item.type === 'research') apiAction = 'undoResearch';
+  else if (item.type === 'pipeline_discard') apiAction = 'undoDiscardPipeline';
+  else if (item.type === 'draft_clear') apiAction = 'undoDraft';
+  else apiAction = 'undoDraft';
+
+  try {
+    await POST({ action: apiAction, rowIndex: item.rowIndex });
+    recRemove(item.id);
+    // Restore item to live state without full reload
+    if (item.type === 'candidate' && item.snapshot) {
+      S.candidates.unshift(item.snapshot);
+      badges();
+    } else if (item.type === 'research' && item.snapshot) {
+      S.research.unshift(item.snapshot);
+      badges();
+    } else if (item.type === 'draft' && item.snapshot) {
+      S.drafts.unshift(item.snapshot);
+      badges();
+    } else if (item.type === 'draft_clear' && item.snapshot) {
+      S.drafts.unshift(item.snapshot);
+      badges();
+    } else if (item.type === 'pipeline_discard' && item.snapshot) {
+      if (item.restoresTo === 'nmr') { S.needsReview.unshift(item.snapshot); }
+      else { S.drafts.unshift(item.snapshot); }
+      badges();
+    }
+    toast('Undone — ' + recLabel(item.action).toLowerCase(), 'ok');
+    if (S.view === 'recents') draw();
+  } catch(e) {
+    if (el) el.style.opacity = '';
+    toast('Undo failed — ' + e.message, 'err');
+  }
+}
+
+/* ════════════════════════════════════════════════
+   MOBILE MENU
+════════════════════════════════════════════════ */
+function toggleMob() {
+  const sidebar = document.querySelector('.sidebar');
+  const btn     = document.getElementById('mob-btn');
+  const overlay = document.getElementById('mob-overlay');
+  const open    = sidebar.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  overlay.classList.toggle('visible', open);
+}
+function closeMob() {
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('mob-btn').classList.remove('open');
+  document.getElementById('mob-overlay').classList.remove('visible');
+}
+
+/* ════════════════════════════════════════════════
+   BOOT
+════════════════════════════════════════════════ */
+document.getElementById('login-btn').addEventListener('click', tryLogin);
+document.getElementById('pw-in').addEventListener('keydown', e => {
+  if (e.key === 'Enter') tryLogin();
+});
+
+const stored = sessionStorage.getItem('ops_pw');
+if (stored) {
+  S.pw = stored;
+  document.getElementById('login-overlay').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  loadAll();
+}
+
+recBadge();
+setInterval(() => { if (S.view === 'recents') draw(); recBadge(); }, 60000);
+</script>
+</body>
+</html>
+
