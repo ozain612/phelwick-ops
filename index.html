@@ -390,6 +390,73 @@ body {
   margin-bottom: 1.4rem; flex-wrap: wrap;
 }
 
+/* ── MODAL ────────────────────────────────────── */
+#modal-overlay {
+  position: fixed; inset: 0; z-index: 3000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(5,5,5,0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 1.2rem;
+}
+#modal-overlay.hidden { display: none; }
+.modal-card {
+  background: var(--glass-bg);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.0));
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  backdrop-filter: blur(40px) saturate(1.3);
+  -webkit-backdrop-filter: blur(40px) saturate(1.3);
+  box-shadow: 0 16px 48px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.12);
+  padding: 1.9rem 1.9rem 1.6rem;
+  width: 100%; max-width: 520px;
+  max-height: 92vh; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.08) transparent;
+}
+.modal-hdr {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1.4rem;
+}
+.modal-hdr h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-size: 1.35rem; letter-spacing: 0.03em;
+}
+.modal-x {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-tertiary); font-size: 1.1rem; line-height: 1;
+  padding: 0.2rem 0.4rem; transition: color 0.15s;
+}
+.modal-x:hover { color: var(--text-primary); }
+.modal-form { display: flex; flex-direction: column; gap: 0.9rem; }
+.mf-row { display: flex; flex-direction: column; gap: 0.35rem; }
+.mf-label {
+  font-size: 0.56rem; font-weight: 400; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--text-tertiary);
+}
+.mf-label .req { color: var(--red); }
+.mf-input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 0.68rem 0.95rem;
+  color: var(--text-primary);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.84rem; font-weight: 300;
+  outline: none; transition: border-color 0.2s;
+}
+.mf-input:focus { border-color: rgba(255,255,255,0.28); }
+.mf-input::placeholder { color: var(--text-tertiary); font-size: 0.78rem; letter-spacing: 0.05em; }
+.mf-input.err { border-color: rgba(248,113,113,0.6); }
+textarea.mf-input { min-height: 128px; resize: vertical; line-height: 1.6; }
+select.mf-input option { background: #141412; color: var(--text-primary); }
+.mf-actions {
+  display: flex; gap: 0.6rem; padding-top: 0.5rem;
+}
+.mf-actions .btn { flex: 1; text-align: center; }
+.mf-msg { font-size: 0.7rem; color: var(--text-tertiary); letter-spacing: 0.04em; text-align: center; }
+.mf-msg.err { color: var(--red); }
+
 /* ── TOAST ────────────────────────────────────── */
 #toasts {
   position: fixed; bottom: 2rem; right: 2rem;
@@ -628,6 +695,67 @@ body {
 <!-- TOASTS -->
 <div id="toasts"></div>
 
+<!-- ADD MANUAL MODAL -->
+<div id="modal-overlay" class="hidden">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <div>
+        <h2>Add Manually</h2>
+        <div class="sub" style="font-size:0.6rem;margin-top:0.25rem">Pre-qualified prospect — skips discovery</div>
+      </div>
+      <button class="modal-x" onclick="closeAddModal()" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-form">
+      <div class="mf-row">
+        <label class="mf-label" for="ma-name">Full Name <span class="req">*</span></label>
+        <input class="mf-input" id="ma-name" type="text" placeholder="e.g. Abdulwahed Bin Shabib" />
+      </div>
+      <div class="mf-row">
+        <label class="mf-label" for="ma-title">Title / Role <span class="req">*</span></label>
+        <input class="mf-input" id="ma-title" type="text" placeholder="e.g. Managing Director" />
+      </div>
+      <div class="mf-row">
+        <label class="mf-label" for="ma-company">Company <span class="req">*</span></label>
+        <input class="mf-input" id="ma-company" type="text" placeholder="e.g. Abdul Wahed Bin Shabib Group" />
+      </div>
+      <div class="mf-row">
+        <label class="mf-label" for="ma-location">Location <span class="req">*</span></label>
+        <input class="mf-input" id="ma-location" type="text" placeholder="e.g. Dubai, UAE" />
+      </div>
+      <div class="mf-row">
+        <label class="mf-label" for="ma-market">Market <span class="req">*</span></label>
+        <select class="mf-input" id="ma-market">
+          <option value="">Select market</option>
+          <option value="UAE">UAE</option>
+          <option value="UK">UK</option>
+          <option value="SG">SG</option>
+          <option value="US">US</option>
+          <option value="SAUDI">SAUDI</option>
+          <option value="GULF">GULF</option>
+          <option value="EU">EU</option>
+        </select>
+      </div>
+      <div class="mf-row">
+        <label class="mf-label" for="ma-linkedin">LinkedIn URL <span class="req" style="color:var(--text-tertiary)">(optional)</span></label>
+        <input class="mf-input" id="ma-linkedin" type="url" placeholder="https://www.linkedin.com/in/..." />
+      </div>
+      <div class="mf-row">
+        <label class="mf-label" for="ma-email">Email Address <span class="req" style="color:var(--text-tertiary)">(optional)</span></label>
+        <input class="mf-input" id="ma-email" type="email" placeholder="name@company.com" />
+      </div>
+      <div class="mf-row">
+        <label class="mf-label" for="ma-deep">Deep Research / Key Facts <span class="req" style="color:var(--text-tertiary)">(optional)</span></label>
+        <textarea class="mf-input" id="ma-deep" placeholder="Paste your research here — building name, unit count, locations, recent activity, any facts Bot 4 should reference when drafting the email."></textarea>
+      </div>
+      <div class="mf-msg hidden" id="ma-msg"></div>
+      <div class="mf-actions">
+        <button class="btn btn-discard" onclick="closeAddModal()">Cancel</button>
+        <button class="btn btn-keep" id="ma-submit" onclick="submitAddModal()">Add to Pipeline</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ════════════════════════════════════════════════
    STATE
@@ -801,9 +929,12 @@ function draw() {
 /* ── CANDIDATES ────────────────────────────────── */
 function vCandidates() {
   const L = S.candidates;
-  let o = `<div class="page-hdr">
-    <h1>Candidates</h1>
-    <div class="sub">${L.length} pending review</div>
+  let o = `<div class="page-hdr" style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+    <div>
+      <h1>Candidates</h1>
+      <div class="sub">${L.length} pending review</div>
+    </div>
+    <button class="btn btn-action" onclick="openAddModal()">+ Add Manually</button>
   </div>
   <div class="top-bar">
     <button class="btn btn-ghost" onclick="loadAll()">Refresh</button>
@@ -1188,6 +1319,66 @@ function empty(title, sub) {
 async function keepCand(idx) { await _decide(idx, 'KEEP'); }
 async function discardCand(idx) { await _decide(idx, 'DISCARD'); }
 
+/* ── ADD MANUALLY ─────────────────────────────── */
+function openAddModal() {
+  ['ma-name','ma-title','ma-company','ma-location','ma-market','ma-linkedin','ma-email','ma-deep']
+    .forEach(id => { const el = document.getElementById(id); if (el) { el.value = ''; el.classList.remove('err'); } });
+  const msg = document.getElementById('ma-msg');
+  if (msg) { msg.classList.add('hidden'); msg.textContent = ''; }
+  const btn = document.getElementById('ma-submit');
+  if (btn) btn.disabled = false;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function closeAddModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+async function submitAddModal() {
+  const get = id => document.getElementById(id).value.trim();
+  const fields = {
+    name:      get('ma-name'),
+    title:     get('ma-title'),
+    company:   get('ma-company'),
+    location:  get('ma-location'),
+    market:    get('ma-market'),
+    linkedin:  get('ma-linkedin'),
+    email:     get('ma-email'),
+    deepResearch: get('ma-deep'),
+  };
+  const required = ['name', 'title', 'company', 'location', 'market'];
+  let ok = true;
+  required.forEach(k => {
+    const el = document.getElementById('ma-' + (k === 'deepResearch' ? 'deep' : k));
+    const bad = !fields[k];
+    el.classList.toggle('err', bad);
+    if (bad) ok = false;
+  });
+  if (!ok) {
+    const msg = document.getElementById('ma-msg');
+    msg.textContent = 'Fill in the required fields (marked red)';
+    msg.className = 'mf-msg err';
+    return;
+  }
+  const btn = document.getElementById('ma-submit');
+  btn.disabled = true;
+  const msg = document.getElementById('ma-msg');
+  try {
+    const r = await POST({ action: 'manualAddToPipeline', ...fields });
+    msg.className = 'mf-msg';
+    msg.textContent = fields.name + ' added to pipeline. Bot 4 will draft emails on next orchestrator run.';
+    recPush({ id: Date.now(), type: 'manual_add', rowId: r.rowId,
+      name: fields.name, company: fields.company, action: 'MANUAL_ADD', ts: Date.now() });
+    closeAddModal();
+    toast(fields.name + ' added to pipeline — drafts will generate within 5 minutes', 'ok');
+    loadAll();
+  } catch(e) {
+    btn.disabled = false;
+    msg.textContent = 'Failed — ' + e.message;
+    msg.className = 'mf-msg err';
+  }
+}
+
 async function _decide(idx, decision) {
   const item  = S.candidates.find(c => c.rowIndex === idx);
   const snap  = [...S.candidates];
@@ -1432,12 +1623,13 @@ function recLabel(action) {
     OK: 'Research approved', NO: 'Research rejected',
     A: 'Draft A selected', B: 'Draft B selected',
     DISCARD_PIPELINE: 'Discarded from pipeline',
+    MANUAL_ADD: 'Added manually',
   };
   return map[action] || action;
 }
 
 function recActionBadgeClass(action) {
-  if (action === 'KEEP' || action === 'OK' || action === 'A' || action === 'B') return 'b-green';
+  if (action === 'KEEP' || action === 'OK' || action === 'A' || action === 'B' || action === 'MANUAL_ADD') return 'b-green';
   if (action === 'NO')     return 'b-amber';
   if (action === 'DISCARD' || action === 'DISCARD_PIPELINE') return 'b-red';
   return 'b-dim';
@@ -1469,7 +1661,7 @@ function vRecents() {
       <div class="rec-info">
         <div class="rec-name">${h(item.name)}</div>
         <div class="rec-meta">
-          ${h(item.company)}${item.company && item.type ? ' &nbsp;·&nbsp; ' : ''}${h(item.type === 'candidate' ? 'Candidate' : item.type === 'research' ? 'Research' : 'Draft')}
+          ${h(item.company)}${item.company && item.type ? ' &nbsp;·&nbsp; ' : ''}${h(item.type === 'candidate' ? 'Candidate' : item.type === 'research' ? 'Research' : item.type === 'manual_add' ? 'Pipeline' : 'Draft')}
           &nbsp;·&nbsp; ${timeAgo(item.ts)}
         </div>
       </div>
@@ -1493,10 +1685,14 @@ async function undoAction(item) {
   else if (item.type === 'research') apiAction = 'undoResearch';
   else if (item.type === 'pipeline_discard') apiAction = 'undoDiscardPipeline';
   else if (item.type === 'draft_clear') apiAction = 'undoDraft';
+  else if (item.type === 'manual_add') apiAction = 'undoManualAdd';
   else apiAction = 'undoDraft';
 
   try {
-    await POST({ action: apiAction, rowIndex: item.rowIndex });
+    const payload = { action: apiAction };
+    if (item.type === 'manual_add') payload.rowId = item.rowId;
+    else payload.rowIndex = item.rowIndex;
+    await POST(payload);
     recRemove(item.id);
     // Restore item to live state without full reload
     if (item.type === 'candidate' && item.snapshot) {
